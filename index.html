@@ -1,0 +1,125 @@
+<<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Surpresa • Julia Barreto</title>
+<style>
+:root{
+  --green:#00ff66;
+  --green-opaque: rgba(0,255,102,0.08);
+  --bg:#000;
+  --card-bg: rgba(0,0,0,0.86);
+}
+html,body{height:100%;margin:0;font-family:"Courier New", monospace;background:var(--bg);color:var(--green);}
+.wrap{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;}
+.start{text-align:center;background: rgba(0,0,50,0.5);border-radius:12px;padding:28px;max-width:420px;width:100%;}
+.start h2{ margin:0 0 12px 0; color:#00ffcc; font-size:20px; }
+.btn{background:var(--green); color:#000; border:none; font-weight:700;padding:12px 20px; border-radius:8px; cursor:pointer; font-size:16px;}
+.btn:hover{background:#00cc55;color:white;}
+.card{display:none;width:min(92vw,460px);background:var(--card-bg);border-radius:14px;border:2px solid rgba(0,255,102,0.12);padding:20px;box-shadow:0 30px 60px rgba(0,0,0,0.6);}
+.title{color:var(--green);margin:0 0 12px 0;font-size:18px;}
+.balloon{background: rgba(0,0,0,0.72);border:2px solid var(--green);color:var(--green);padding:14px 18px;border-radius:12px;box-shadow:0 8px 30px rgba(0,255,102,0.06);position:relative;max-height:70vh;overflow:auto;word-wrap:break-word;line-height:1.4;font-size:16px;}
+.balloon::after{content:"";position:absolute;left:34px;bottom:-16px;border-width:16px 12px 0 12px;border-style:solid;border-color:var(--green) transparent transparent transparent;}
+.message{white-space:pre-wrap; word-break:break-word; display:inline-block; vertical-align:top; color:var(--green);}
+.cursor{display:inline-block;width:10px;height:18px;background:var(--green);margin-left:6px;vertical-align:bottom;animation:blink 1s steps(2,start) infinite;}
+@keyframes blink { 0%,50%{opacity:1}51%,100%{opacity:0} }
+.butterfly{position:fixed;font-size:28px;transform-origin:center center;z-index:3;pointer-events:none;filter: drop-shadow(0 6px 10px rgba(0,0,0,0.5));opacity:0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="start" id="start">
+    <h2>> Surpresa para Julia Barreto</h2>
+    <button class="btn" id="openBtn">Iniciar</button>
+  </div>
+  <article class="card" id="card">
+    <div class="title">&gt; Para Julia Barreto</div>
+    <div class="balloon">
+      <span class="message" id="message"></span><span class="cursor" id="cursor"></span>
+    </div>
+  </article>
+</div>
+
+<div class="butterfly" id="b1">🦋</div>
+<div class="butterfly" id="b2">🦋</div>
+<div class="butterfly" id="b3">🦋</div>
+
+<script>
+const messageText = `Eae Julinha, espero que esse presente te encontre na mais pura paz...
+Quis mandar algo simples que talvez consiga deixar o seu dia um pouco mais leve.
+Sei que as coisas podem não estar muito fáceis agora, mas logo tudo vai se ajeitar.
+Espero que essas borboletas representem algo especial pra você.
+Às vezes, pequenos detalhes já conseguem deixar o dia melhor.
+Espero que elas tragam um sorriso ou pelo menos um momento de calma.
+O azul delas lembra serenidade e leveza, coisas que fazem bem.
+Mesmo nos dias mais difíceis, podemos sempre tentar fazer melhor e encontrar pequenas alegrias.
+Que essas borboletas sirvam de lembrete de que dias melhores estão por vir.
+Às vezes é nos detalhes que a gente encontra força e esperança.
+Desejo que esse gesto simples deixe seu dia um pouco mais tranquilo.
+E que você sinta, mesmo que por um instante, que tudo vai ficar bem.
+
+Com carinho, Pedro
+
+Abraços, Julinha!❤️`;
+
+const start = document.getElementById('start');
+const openBtn = document.getElementById('openBtn');
+const card = document.getElementById('card');
+const messageEl = document.getElementById('message');
+const cursor = document.getElementById('cursor');
+
+openBtn.addEventListener('click', async () => {
+  start.style.display = 'none';
+  card.style.display = 'block';
+  spawnButterflies();
+  await sleep(500);
+  await typeText(messageEl, messageText, 25);
+});
+
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+async function typeText(el,text,speed){
+  el.textContent='';
+  cursor.style.display='inline-block';
+  for(let i=0;i<text.length;i++){
+    el.textContent+=text[i];
+    el.parentElement.scrollTop = el.parentElement.scrollHeight;
+    await sleep(speed);
+  }
+  cursor.style.display='none';
+}
+
+function spawnButterflies(){
+  const bEls = [document.getElementById('b1'),document.getElementById('b2'),document.getElementById('b3')];
+  bEls.forEach((el,idx)=>{
+    el.style.left=(10+idx*30)+'%';
+    el.style.top=(90+idx*3)+'%';
+    el.style.opacity=1;
+    animateButterfly(el, idx*400);
+  });
+}
+
+function animateButterfly(el,delay){
+  const vw = () => Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+  const vh = () => Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+  const startTime = performance.now() + delay;
+  const duration = 12000 + Math.random()*6000;
+  function frame(now){
+    const t=(now-startTime)/duration;
+    if(t<0){requestAnimationFrame(frame);return;}
+    const tt=t%1;
+    const x=50*Math.sin(tt*2*Math.PI+Math.PI/4);
+    const baseLeft=10+70*tt;
+    const left=baseLeft+x*0.08;
+    const top=95-110*tt+10*Math.sin(tt*10);
+    el.style.left=Math.max(2,Math.min(95,left))+'%';
+    el.style.top=Math.max(2,Math.min(95,top))+'%';
+    el.style.transform=`rotate(${Math.sin(tt*7)*30}deg) scale(${1+0.08*Math.sin(tt*10)})`;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
